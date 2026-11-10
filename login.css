@@ -101,16 +101,49 @@ main {
     background-color: var(--surface);
     border: 1px solid var(--card-border);
     border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     box-sizing: border-box;    /* Ensures padding doesn't break width */
 }
+
+.button-container {
+    display: flex;
+    background-color: #F4F6F8;
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 20px;
+    justify-content: space-evenly;
+}
+
+
+.toggle-btn {
+    flex: 1;
+    border: transparent;
+    background: transparent;
+    padding: .25rem;
+    border-radius: 1rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn.active {
+    background-color: var(--surface);
+    border-radius: .25rem;
+    border: 1px solid var(--card-border);
+    color: #343e47;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+
 
 .auth-card label,
 .auth-card input,
 .auth-card button {
     display: block;
     width: 100%;
-    margin:0.25rem 0 0.25rem 0; /* Pushes the next item down to a new line */
-    
+    box-sizing: border-box;
 }
 
 .auth-card input,
@@ -119,5 +152,8 @@ main {
     
     height: 2rem;
     padding: .25rem;
- 
+    
+    border: 1px solid grey;
+    border-radius: .5rem;
+    
 }
