@@ -1,0 +1,123 @@
+:root {
+  /* Surfaces */
+  --header: #2e3f4e;
+  --background: #f8f9fa;
+  --surface: #ffffff;
+  --color-code-background: #1e1e1e;
+
+  /* Text */
+  -text: #233443;
+  --text-muted: #536574;
+  --text-inverse: #ffffff;
+  --code-text: #f1f3f5;
+
+  /* Actions and focus */
+  --primary: #0d6efd;
+  --focus-ring: #0d6efd;
+  --control-border: #758492;
+  --card-border: #cfd7de;
+
+  /* Correct feedback */
+  --success: #2e7d32;
+  --success-background: #edf7ee;
+  --success-text: #256b2a;
+
+  /* Hints and incorrect feedback */
+  --warning: #f57f17;
+  --warning-background: #fff7e7;
+  --warning-text: #693c06;
+  --warning-border: #b66a0b;
+
+  /* Validation errors */
+  --error: #aa2633;
+  --error-background: #fff3f3;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    
+    background: var(--background);
+}
+
+header {
+    background: var(--header);
+    color: var(--text-inverse);
+}
+.header-container {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;        
+    position: relative;  
+    padding: 1rem 2rem;
+}
+
+/* Keeps the icon and logo text side-by-side */
+.logo-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 1.75rem;
+}
+
+.container {
+    display: grid;
+    justify-content: center; /* Horizontally centers children */
+    align-items: center;     /* Vertically centers children */
+ 
+}
+
+h6 {
+    margin: 1.5rem 0 0 0;
+}
+
+.bold {
+    margin: .75rem 0 .5rem 0;
+    font-size: 2rem;
+    font-weight: 550;
+    /* get a proper font */
+}
+
+.muted-header {
+    color: #E0E7ED;
+}
+
+.muted-text {
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+}
+
+.title-text {
+    margin-bottom: 1.5rem;
+}
+
+/* Restrain form width and center the card box */
+main {
+    max-width: 400px;          /* Prevents form from stretching too wide */
+    width: 100%;
+    margin: 0 auto;            /* Horizontally centers main box */
+    padding: 1.5rem;
+    background-color: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 1rem;
+    box-sizing: border-box;    /* Ensures padding doesn't break width */
+}
+
+.auth-card label,
+.auth-card input,
+.auth-card button {
+    display: block;
+    width: 100%;
+    margin:0.25rem 0 0.25rem 0; /* Pushes the next item down to a new line */
+    
+}
+
+.auth-card input,
+.auth-card button {
+    margin-bottom: 1rem;
+    
+    height: 2rem;
+    padding: .25rem;
+ 
+}
