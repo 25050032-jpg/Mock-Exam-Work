@@ -7,8 +7,7 @@ require_once __DIR__ . '/pathway.php';
 $userId = require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: dashboard.php');
-    exit;
+    redirect('dashboard.php');
 }
 
 $token = (string) ($_POST['attempt_token'] ?? '');
@@ -26,33 +25,16 @@ if (
     (int) $pending['question_id'] !== (int) $questionId
 ) {
     if (!empty($_SESSION['last_feedback_attempt_id'])) {
-        header('Location: feedback.php?attempt_id=' . (int) $_SESSION['last_feedback_attempt_id']);
-        exit;
+        redirect('feedback.php?attempt_id=' . (int) $_SESSION['last_feedback_attempt_id']);
     }
-    header('Location: dashboard.php');
-    exit;
-}
-
-function slugFromConcept(int $questionId): string
-{
-    $stmt = get_db()->prepare("
-        SELECT c.slug
-        FROM questions q
-        INNER JOIN concepts c ON c.id = q.concept_id
-        WHERE q.id = :qid
-        LIMIT 1
-    ");
-    $stmt->execute([':qid' => $questionId]);
-    $row = $stmt->fetch();
-    return $row ? (string) $row['slug'] : 'variables';
-}
-
-if (!$optionId) {
-    header('Location: question.php?concept=' . urlencode(slugFromConcept((int) $questionId)) . '&error=missing_option');
-    exit;
+    redirect('dashboard.php');
 }
 
 $pdo = get_db();
+
+if (!$optionId) {
+    redirect('question.php?concept=' . urlencode(concept_slug_for_question((int) $questionId, $pdo)) . '&error=missing_option');
+}
 
 try {
     $pdo->beginTransaction();
@@ -85,8 +67,7 @@ try {
 
     if (!$option) {
         $pdo->rollBack();
-        header('Location: dashboard.php');
-        exit;
+        redirect('dashboard.php');
     }
 
     $conceptId = (int) $option['concept_id'];
@@ -105,8 +86,7 @@ try {
     if ($dupStmt->fetch()) {
         $pdo->rollBack();
         unset($_SESSION['pending_attempt']);
-        header('Location: question.php?concept=' . urlencode((string) $option['concept_slug']));
-        exit;
+        redirect('question.php?concept=' . urlencode((string) $option['concept_slug']));
     }
 
     // Lock current progress row
@@ -225,12 +205,10 @@ try {
     unset($_SESSION['pending_attempt']);
     $_SESSION['last_feedback_attempt_id'] = $attemptId;
 
-    header('Location: feedback.php?attempt_id=' . $attemptId);
-    exit;
+    redirect('feedback.php?attempt_id=' . $attemptId);
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    header('Location: question.php?concept=' . urlencode(slugFromConcept((int) $questionId)));
-    exit;
+    redirect('question.php?concept=' . urlencode(concept_slug_for_question((int) $questionId, $pdo)));
 }

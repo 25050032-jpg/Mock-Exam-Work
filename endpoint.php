@@ -16,17 +16,9 @@ $concept = $stmt->fetch();
 $conceptName = $concept ? (string) $concept['name'] : 'this concept';
 $conceptSlug = $concept ? (string) $concept['slug'] : 'variables';
 $lastAttemptId = (int) ($_SESSION['last_feedback_attempt_id'] ?? 0);
+
+render_page_open('Level complete | Codebridge', true);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Level complete | Codebridge</title>
-    <link rel="stylesheet" href="login.css">
-</head>
-<body>
-    <?php render_header(true); ?>
 
     <div class="container">
         <div class="page">
@@ -46,6 +38,4 @@ $lastAttemptId = (int) ($_SESSION['last_feedback_attempt_id'] ?? 0);
         </div>
     </div>
 
-    <?php render_footer(); ?>
-</body>
-</html>
+<?php render_page_close(); ?>

@@ -4,8 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 
 if (current_user_id() !== null) {
-    header('Location: dashboard.php');
-    exit;
+    redirect('dashboard.php');
 }
 
 $errors = [];
@@ -51,15 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ':h' => password_hash($password, PASSWORD_DEFAULT),
                     ]);
                     $newUserId = (int) $pdo->lastInsertId();
-                    ensure_user_progress_initialized($pdo, $newUserId);
+                    sign_in_user($pdo, $newUserId, $username);
                     $pdo->commit();
 
-                    session_regenerate_id(true);
-                    $_SESSION['user_id'] = $newUserId;
-                    $_SESSION['username'] = $username;
-
-                    header('Location: dashboard.php');
-                    exit;
+                    redirect('dashboard.php');
                 }
             } catch (Throwable $e) {
                 if (isset($pdo) && $pdo->inTransaction()) {
@@ -85,13 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user = $stmt->fetch();
 
                 if ($user && password_verify($password, (string) $user['password_hash'])) {
-                    session_regenerate_id(true);
-                    $_SESSION['user_id'] = (int) $user['id'];
-                    $_SESSION['username'] = (string) $user['username'];
-                    ensure_user_progress_initialized($pdo, (int) $user['id']);
-
-                    header('Location: dashboard.php');
-                    exit;
+                    sign_in_user($pdo, (int) $user['id'], (string) $user['username']);
+                    redirect('dashboard.php');
                 }
 
                 $errors[] = 'Invalid username or password.';
@@ -101,17 +90,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+render_page_open('Log in | Codebridge', false);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log in | Codebridge</title>
-    <link rel="stylesheet" href="login.css">
-</head>
-<body>
-    <?php render_header(false); ?>
 
     <div class="container">
         <div class="title-text">
@@ -178,6 +159,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </script>
 
-    <?php render_footer(); ?>
-</body>
-</html>
+<?php render_page_close(); ?>

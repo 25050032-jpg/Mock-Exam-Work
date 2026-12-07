@@ -30,8 +30,7 @@ $conceptStmt->execute([
 $concept = $conceptStmt->fetch();
 
 if (!$concept) {
-    header('Location: dashboard.php');
-    exit;
+    redirect('dashboard.php');
 }
 
 $conceptId = (int) $concept['concept_id'];
@@ -59,8 +58,7 @@ $qStmt->execute([
 $question = $qStmt->fetch();
 
 if (!$question) {
-    header('Location: endpoint.php?concept=' . urlencode((string) $concept['slug']) . '&level=' . urlencode($level));
-    exit;
+    redirect('endpoint.php?concept=' . urlencode((string) $concept['slug']) . '&level=' . urlencode($level));
 }
 
 $optStmt = $pdo->prepare("
@@ -82,17 +80,9 @@ $_SESSION['pending_attempt'] = [
 ];
 
 $showValidationError = isset($_GET['error']) && $_GET['error'] === 'missing_option';
+
+render_page_open('Question | Codebridge', true);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Question | Codebridge</title>
-    <link rel="stylesheet" href="login.css">
-</head>
-<body>
-    <?php render_header(true); ?>
 
     <div class="container">
         <div class="page">
@@ -132,6 +122,4 @@ $showValidationError = isset($_GET['error']) && $_GET['error'] === 'missing_opti
         </div>
     </div>
 
-    <?php render_footer(); ?>
-</body>
-</html>
+<?php render_page_close(); ?>

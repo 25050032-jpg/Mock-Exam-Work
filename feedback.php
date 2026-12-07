@@ -11,8 +11,7 @@ $attemptId = filter_input(INPUT_GET, 'attempt_id', FILTER_VALIDATE_INT)
     ?: (int) ($_SESSION['last_feedback_attempt_id'] ?? 0);
 
 if (!$attemptId) {
-    header('Location: dashboard.php');
-    exit;
+    redirect('dashboard.php');
 }
 
 // Enforce ownership: only the signed-in user can view their attempt
@@ -59,28 +58,25 @@ if (!$attempt) {
 
 $isCorrect = ((int) $attempt['is_correct'] === 1);
 $levelShown = (string) $attempt['difficulty'];
-$feedbackTitle = $isCorrect ? "Why this works" : "Why this isn't right";
-$feedbackBody  = trim((string) ($attempt['chosen_explanation'] ?? ''));
+$feedbackBody = trim((string) ($attempt['chosen_explanation'] ?? ''));
 
 if ($feedbackBody === '' && !empty($attempt['hint_text'])) {
-    $feedbackTitle = $attempt['hint_title'] ?: 'Helpful hint';
-    $feedbackBody  = (string) $attempt['hint_text'];
-} elseif ($feedbackBody === '') {
-    $feedbackBody = $isCorrect
-        ? 'Your selection matches what this question is asking for.'
-        : 'Review how Python syntax and logic apply to this question before continuing.';
+    $feedbackTitle = !empty($attempt['hint_title']) ? (string) $attempt['hint_title'] : 'Helpful hint';
+    $feedbackBody = (string) $attempt['hint_text'];
+} elseif ($isCorrect) {
+    $feedbackTitle = 'Why this works';
+    if ($feedbackBody === '') {
+        $feedbackBody = 'Your selection matches what this question is asking for.';
+    }
+} else {
+    $feedbackTitle = 'Why this isn\'t right';
+    if ($feedbackBody === '') {
+        $feedbackBody = 'Review how Python syntax and logic apply to this question before continuing.';
+    }
 }
+
+render_page_open('Feedback | Codebridge', true);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feedback | Codebridge</title>
-    <link rel="stylesheet" href="login.css">
-</head>
-<body>
-    <?php render_header(true); ?>
 
     <div class="container">
         <div class="page">
@@ -140,6 +136,4 @@ if ($feedbackBody === '' && !empty($attempt['hint_text'])) {
         </div>
     </div>
 
-    <?php render_footer(); ?>
-</body>
-</html>
+<?php render_page_close(); ?>
