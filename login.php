@@ -91,72 +91,143 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-render_page_open('Log in | Codebridge', false);
+render_page_open('CodeConcepts | ' . ($activeTab === 'signup' ? 'Create account' : 'Log in'), false);
 ?>
 
-    <div class="container">
-        <div class="title-text">
-            <h6>SMALL STEPS, REAL CODE</h6>
-            <div class="bold">Your next chapter starts here.</div>
-            <div class="muted-text">Build your Python skills, one question at a time</div>
-        </div>
+<div class="auth-shell">
+    <section class="auth-left" aria-label="Introduction">
+        <div class="auth-hero">
+            <div class="eyebrow">From Blocks to Python</div>
+            <h1>A little practice.<br>A clearer path.</h1>
+            <p>Build on what you know from Scratch. Learn Python with small questions and explanations that make sense.</p>
 
-        <main>
-            <div class="input-card">
-                <div class="button-container">
-                    <button type="button" id="login-tab" class="toggle-btn<?= $activeTab === 'login' ? ' active' : '' ?>" onclick="showTab('login')">Log in</button>
-                    <button type="button" id="signup-tab" class="toggle-btn<?= $activeTab === 'signup' ? ' active' : '' ?>" onclick="showTab('signup')">Sign up</button>
-                </div>
-
-                <?php if ($errors !== []): ?>
-                    <div class="form-error" role="alert">
-                        <?php foreach ($errors as $err): ?>
-                            <div><?= e($err) ?></div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-
-                <div id="login-card" class="auth-card<?= $activeTab === 'login' ? ' active' : '' ?>">
-                    <form action="login.php" method="post" class="login-form">
-                        <input type="hidden" name="action" value="login">
-                        <label for="login-username">Username</label>
-                        <input type="text" id="login-username" name="username" value="<?= $activeTab === 'login' ? e($postedUsername) : '' ?>" placeholder="Enter your username" autocomplete="username" required>
-
-                        <label for="login-password">Password</label>
-                        <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-
-                        <button type="submit">Log in</button>
-                    </form>
-                </div>
-
-                <div id="signup-card" class="auth-card<?= $activeTab === 'signup' ? ' active' : '' ?>">
-                    <form action="login.php" method="post" class="signup-form">
-                        <input type="hidden" name="action" value="signup">
-                        <label for="signup-username">Username</label>
-                        <input type="text" id="signup-username" name="username" value="<?= $activeTab === 'signup' ? e($postedUsername) : '' ?>" placeholder="Choose a username" autocomplete="username" required>
-
-                        <label for="signup-email">Email</label>
-                        <input type="email" id="signup-email" name="email" value="<?= $activeTab === 'signup' ? e($postedEmail) : '' ?>" placeholder="Enter your email" autocomplete="email" required>
-
-                        <label for="signup-password">Password</label>
-                        <input type="password" id="signup-password" name="password" placeholder="Create a password (8+ chars)" autocomplete="new-password" required>
-
-                        <p class="privacy-notice" id="privacy">We only store your username, email and a scrambled (hashed) version of your password, plus your answers so we can save your progress. Your progress is private and is never shown to other users. You can ask for your data to be deleted at any time.</p>
-
-                        <button type="submit">Sign up</button>
-                    </form>
+            <div class="example-card">
+                <div class="example-title">Same idea. A new way to write it.</div>
+                <div class="mini-label">Block Thinking</div>
+                <div class="block-chip">set score to 10</div>
+                <div class="mini-label">Python</div>
+                <div class="python-row">
+                    <code>score = 10</code>
+                    <span class="check-dot" aria-hidden="true">&#10003;</span>
                 </div>
             </div>
-        </main>
-    </div>
 
-    <script>
-        function showTab(name) {
-            ['login', 'signup'].forEach(function (t) {
-                document.getElementById(t + '-card').classList.toggle('active', t === name);
-                document.getElementById(t + '-tab').classList.toggle('active', t === name);
-            });
-        }
-    </script>
+            <div class="auth-note">
+                <span class="check-dot" aria-hidden="true">&#10003;</span>
+                <div>
+                    <strong>Helpful feedback, not a mark.</strong>
+                    Understand the rule, then try again. There&rsquo;s no timer and no rush.
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-footer-caption">One step at a time.</div>
+    </section>
+
+    <section class="auth-right" aria-label="Account access">
+        <div class="auth-box">
+            <div class="eyebrow">Your Learning Space</div>
+            <?php if ($activeTab === 'signup'): ?>
+                <h2>Start your Python journey</h2>
+                <p class="auth-sub">A few details, then one small step at a time.</p>
+            <?php else: ?>
+                <h2>Welcome back</h2>
+                <p class="auth-sub">Pick up where you left off. No catching up needed.</p>
+            <?php endif; ?>
+
+            <div class="segmented-tabs" role="tablist">
+                <button type="button" id="login-tab" role="tab" aria-selected="<?= $activeTab === 'login' ? 'true' : 'false' ?>" class="seg-btn<?= $activeTab === 'login' ? ' active' : '' ?>" onclick="switchAuthTab('login')">Log In</button>
+                <button type="button" id="signup-tab" role="tab" aria-selected="<?= $activeTab === 'signup' ? 'true' : 'false' ?>" class="seg-btn<?= $activeTab === 'signup' ? ' active' : '' ?>" onclick="switchAuthTab('signup')">Create account</button>
+            </div>
+
+            <?php if ($errors !== []): ?>
+                <div class="form-error-box" role="alert">
+                    <?php foreach ($errors as $err): ?>
+                        <div><?= e($err) ?></div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <div id="login-pane" class="auth-pane<?= $activeTab === 'login' ? ' active' : '' ?>">
+                <form action="login.php" method="post" novalidate>
+                    <input type="hidden" name="action" value="login">
+                    <div class="field-group">
+                        <label class="field-label" for="login-username">Username</label>
+                        <input class="field-input" type="text" id="login-username" name="username" value="<?= $activeTab === 'login' ? e($postedUsername) : '' ?>" placeholder="Enter your username" autocomplete="username" required>
+                        <div class="field-hint">Use your own or the one from your teacher.</div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="login-password">Password</label>
+                        <div class="password-wrap">
+                            <input class="field-input" type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="pw-toggle" onclick="togglePassword('login-password', this)">Show</button>
+                        </div>
+                    </div>
+
+                    <a class="inline-link" href="#help">Forgot your password?</a>
+
+                    <button type="submit" class="btn-forest">Log In &rarr;</button>
+                </form>
+
+                <div class="auth-meta-footer">
+                    First time here? <a href="login.php?tab=signup" onclick="switchAuthTab('signup'); return false;">Create an account</a>
+                </div>
+                <div class="auth-info-strip" id="help">
+                    &#9432; Not sure which username to use? Your teacher can help you get started.
+                </div>
+            </div>
+
+            <div id="signup-pane" class="auth-pane<?= $activeTab === 'signup' ? ' active' : '' ?>">
+                <form action="login.php" method="post" novalidate>
+                    <input type="hidden" name="action" value="signup">
+                    <div class="field-group">
+                        <label class="field-label" for="signup-username">Choose a username</label>
+                        <input class="field-input" type="text" id="signup-username" name="username" value="<?= $activeTab === 'signup' ? e($postedUsername) : '' ?>" placeholder="e.g. river_otter" autocomplete="username" required>
+                        <div class="field-hint">No need to use your real name.</div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="signup-email">Email</label>
+                        <input class="field-input" type="email" id="signup-email" name="email" value="<?= $activeTab === 'signup' ? e($postedEmail) : '' ?>" placeholder="Enter your email" autocomplete="email" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="signup-password">Password</label>
+                        <div class="password-wrap">
+                            <input class="field-input" type="password" id="signup-password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle" onclick="togglePassword('signup-password', this)">Show</button>
+                        </div>
+                        <div class="field-hint">Use at least 8 characters.</div>
+                    </div>
+
+                    <button type="submit" class="btn-forest">Create account &rarr;</button>
+                </form>
+
+                <div class="auth-info-strip" id="privacy">
+                    By creating an account, you agree to our <a href="#privacy">Terms of use</a> and <a href="#privacy">Privacy notice</a>. We only store your username, email, hashed password, and question progress privately.
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function switchAuthTab(tab) {
+    var isSignup = (tab === 'signup');
+    document.getElementById('login-tab').classList.toggle('active', !isSignup);
+    document.getElementById('signup-tab').classList.toggle('active', isSignup);
+    document.getElementById('login-pane').classList.toggle('active', !isSignup);
+    document.getElementById('signup-pane').classList.toggle('active', isSignup);
+}
+
+function togglePassword(inputId, btn) {
+    var el = document.getElementById(inputId);
+    if (!el) return;
+    var show = (el.type === 'password');
+    el.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+}
+</script>
 
 <?php render_page_close(); ?>

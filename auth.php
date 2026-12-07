@@ -66,22 +66,15 @@ function concept_slug_for_question(int $questionId, ?PDO $pdo = null, string $fa
 function render_header(bool $authenticated, string $activePage = ''): void
 {
     ?>
-    <header>
-        <div class="header-container">
-            <a class="logo-group" href="<?= $authenticated ? 'dashboard.php' : 'login.php' ?>">
-                <div class="logo">{<span>}</span></div>
-                <div class="logo-text">Codebridge</div>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a class="brand-link" href="<?= $authenticated ? 'dashboard.php' : 'login.php' ?>">
+                <span class="brand-mark">{ }</span>
+                <span>CodeConcepts</span>
             </a>
-            <?php if ($authenticated): ?>
-                <nav aria-label="Main">
-                    <a href="dashboard.php"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
-                    <a href="logout.php">Log out</a>
-                </nav>
-            <?php else: ?>
-                <div class="muted-header">Your bridge to text programming</div>
-                <div class="help">Need help?</div>
-            <?php endif; ?>
+            <span class="topbar-tagline">Your space to learn Python</span>
         </div>
+        <span class="level-pill">Python &middot; beginner</span>
     </header>
     <?php
 }
@@ -89,9 +82,7 @@ function render_header(bool $authenticated, string $activePage = ''): void
 function render_footer(): void
 {
     ?>
-    <footer>
-        <p>&copy; 2026 Codebridge (CodeConcepts). All rights reserved. | <a href="login.php?tab=signup#privacy">Privacy notice</a></p>
-    </footer>
+    <!-- Footer rendered inside workspace/auth shells -->
     <?php
 }
 
@@ -114,8 +105,56 @@ function render_page_open(string $title, bool $authenticated, string $activePage
 function render_page_close(): void
 {
     ?>
-    <?php render_footer(); ?>
 </body>
 </html>
+    <?php
+}
+
+function render_app_sidebar(PDO $pdo, int $userId, string $activeSlug = '', string $activeLevel = ''): void
+{
+    $stmt = $pdo->prepare("
+        SELECT c.slug, c.name, cp.current_level
+        FROM concepts c
+        LEFT JOIN concept_progress cp
+            ON cp.concept_id = c.id AND cp.user_id = :user_id
+        ORDER BY c.sort_order ASC, c.id ASC
+    ");
+    $stmt->execute([':user_id' => $userId]);
+    $navConcepts = $stmt->fetchAll();
+    ?>
+    <aside class="sidebar" aria-label="Workspace navigation">
+        <div>
+            <div class="sidebar-group-title">Your Space</div>
+            <a class="nav-item<?= $activeSlug === '' ? ' active' : '' ?>" href="dashboard.php">Dashboard</a>
+
+            <div class="sidebar-group-title">Your Concepts</div>
+            <?php foreach ($navConcepts as $nav): ?>
+                <?php
+                $slug = (string) $nav['slug'];
+                $isActive = ($activeSlug === $slug);
+                $icon = ($slug === 'selection') ? '&lt;/&gt;' : '&#9655;';
+                ?>
+                <a class="nav-item<?= $isActive ? ' active' : '' ?>" href="question.php?concept=<?= urlencode($slug) ?>">
+                    <span><?= $icon ?></span>
+                    <span><?= e((string) $nav['name']) ?></span>
+                </a>
+            <?php endforeach; ?>
+
+            <?php if ($activeLevel !== ''): ?>
+                <div class="sidebar-group-title">Your Level</div>
+                <?php foreach (['Recall', 'Apply', 'Debug'] as $lvl): ?>
+                    <div class="nav-item<?= strcasecmp($activeLevel, $lvl) === 0 ? ' active' : '' ?>">
+                        <span>&rsaquo;</span>
+                        <span><?= e($lvl) ?></span>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <div>
+            <a class="sidebar-logout" href="logout.php">&larr; Log out</a>
+            <div class="sidebar-footer">One step at a time. Go at your own pace.</div>
+        </div>
+    </aside>
     <?php
 }

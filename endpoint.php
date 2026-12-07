@@ -14,28 +14,30 @@ $stmt->execute([':slug' => $slug]);
 $concept = $stmt->fetch();
 
 $conceptName = $concept ? (string) $concept['name'] : 'this concept';
-$conceptSlug = $concept ? (string) $concept['slug'] : 'variables';
 $lastAttemptId = (int) ($_SESSION['last_feedback_attempt_id'] ?? 0);
 
-render_page_open('Level complete | Codebridge', true);
+render_page_open('CodeConcepts | Level complete', true);
 ?>
 
-    <div class="container">
-        <div class="page">
-            <section class="card center" aria-labelledby="end-h">
-                <h1 id="end-h" style="margin-top:0">You've finished this level</h1>
-                <p>
-                    You have answered every available question in <?= e($conceptName) ?> at the <?= e($level) ?> level.
-                    Well done for sticking with it - mistakes are part of learning.
-                </p>
-                <div class="actions" style="justify-content:center">
-                    <?php if ($lastAttemptId > 0): ?>
-                        <a class="btn" href="feedback.php?attempt_id=<?= $lastAttemptId ?>">Review my feedback</a>
-                    <?php endif; ?>
-                    <a class="btn btn-secondary" href="dashboard.php">Back to dashboard</a>
-                </div>
-            </section>
+<div class="app-shell">
+    <?php render_app_sidebar($pdo, $userId, (string) ($concept['slug'] ?? ''), $level); ?>
+
+    <main class="main-area">
+        <div class="prompt-card" style="max-width: 620px; margin: 1rem auto; text-align: center;">
+            <div class="eyebrow">Level Complete</div>
+            <h1 style="margin: 0.25rem 0 0.6rem; font-size: 1.5rem;">You&rsquo;ve finished this level</h1>
+            <p class="page-sub" style="margin-bottom: 1.25rem;">
+                You have answered every available question in <?= e($conceptName) ?> at the <?= e($level) ?> level.
+                Well done for sticking with it &ndash; mistakes are part of learning.
+            </p>
+            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+                <?php if ($lastAttemptId > 0): ?>
+                    <a class="btn-forest btn-forest-sm" href="feedback.php?attempt_id=<?= $lastAttemptId ?>">Review my feedback</a>
+                <?php endif; ?>
+                <a class="btn-outline-sm" href="dashboard.php">Back to dashboard</a>
+            </div>
         </div>
-    </div>
+    </main>
+</div>
 
 <?php render_page_close(); ?>

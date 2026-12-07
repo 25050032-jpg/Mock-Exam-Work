@@ -14,18 +14,19 @@ if (!$attemptId) {
     redirect('dashboard.php');
 }
 
-// Enforce ownership: only the signed-in user can view their attempt
 $stmt = $pdo->prepare("
     SELECT
         aa.id,
         aa.user_id,
         aa.question_id,
         aa.difficulty,
+        aa.selected_option_id,
         aa.is_correct,
         aa.level_after,
         aa.correct_streak_after,
         aa.incorrect_streak_after,
         q.prompt,
+        q.code_snippet,
         c.language,
         c.slug AS concept_slug,
         c.name AS concept_name,
@@ -56,6 +57,15 @@ if (!$attempt) {
     exit;
 }
 
+$optStmt = $pdo->prepare("
+    SELECT id, option_text, is_correct
+    FROM answer_options
+    WHERE question_id = :question_id
+    ORDER BY id ASC
+");
+$optStmt->execute([':question_id' => (int) $attempt['question_id']]);
+$allOptions = $optStmt->fetchAll();
+
 $isCorrect = ((int) $attempt['is_correct'] === 1);
 $levelShown = (string) $attempt['difficulty'];
 $feedbackBody = trim((string) ($attempt['chosen_explanation'] ?? ''));
@@ -75,65 +85,111 @@ if ($feedbackBody === '' && !empty($attempt['hint_text'])) {
     }
 }
 
-render_page_open('Feedback | Codebridge', true);
+$letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+$correctLetter = '';
+foreach ($allOptions as $idx => $o) {
+    if ((int) $o['is_correct'] === 1) {
+        $correctLetter = $letters[$idx] ?? '';
+        break;
+    }
+}
+
+$streakPercent = min(100, (int) round((max((int) $attempt['correct_streak_after'], (int) $attempt['incorrect_streak_after']) / 3) * 100));
+
+render_page_open('CodeConcepts | Feedback', true);
 ?>
 
-    <div class="container">
-        <div class="page">
-            <div class="question-meta">
-                <span class="eyebrow" style="margin:0"><?= e(strtoupper((string) $attempt['language'])) ?></span>
-                <span class="level-badge"><?= e((string) $attempt['concept_name']) ?></span>
-                <span class="level-badge <?= e(level_badge_class($levelShown)) ?>">Level: <?= e($levelShown) ?></span>
-            </div>
+<div class="app-shell">
+    <?php render_app_sidebar($pdo, $userId, (string) $attempt['concept_slug'], $levelShown); ?>
 
-            <section class="card" aria-labelledby="fb-h">
-                <p class="question-text" style="color:var(--text)"><?= e((string) $attempt['prompt']) ?></p>
+    <main class="main-area">
+        <div class="workspace-grid">
+            <section aria-label="Question review">
+                <div class="eyebrow"><?= e(strtoupper((string) $attempt['concept_name'])) ?> / <?= e(strtoupper($levelShown)) ?></div>
+                <h1 class="question-title"><?= e((string) $attempt['prompt']) ?></h1>
+                <p class="question-sub">Follow the value of score, one line at a time.</p>
 
-                <div class="chosen">
-                    <span class="label">You chose:</span>
-                    <pre class="code"><?= e((string) $attempt['chosen_text']) ?></pre>
-                </div>
-
-                <?php if ($isCorrect): ?>
-                    <div class="result correct" role="status">
-                        <h2 id="fb-h">Nice work — that's right</h2>
-                        <p>Your answer matches the expected solution.</p>
-                    </div>
-                <?php else: ?>
-                    <div class="result incorrect" role="status">
-                        <h2 id="fb-h">Not quite - that's a good attempt to learn from</h2>
-                        <p>This option does not match what the question asked for.</p>
+                <?php if (!empty($attempt['code_snippet'])): ?>
+                    <?php $lines = preg_split("/\r\n|\n|\r/", (string) $attempt['code_snippet']) ?: []; ?>
+                    <div class="code-card">
+                        <div class="code-card-head">
+                            <span>Read the code</span>
+                            <span><?= e((string) $attempt['language']) ?></span>
+                        </div>
+                        <pre class="code-lines"><?php foreach ($lines as $i => $line): ?><span class="code-line<?= $i === 1 ? ' highlight' : '' ?>"><span class="line-num"><?= $i + 1 ?></span><code><?= e($line) ?></code></span><?php endforeach; ?></pre>
                     </div>
                 <?php endif; ?>
 
-                <div class="hint-box">
-                    <strong><?= e($feedbackTitle) ?></strong>
-                    <?= e($feedbackBody) ?>
+                <div class="prompt-card">
+                    <h2><?= e((string) $attempt['prompt']) ?></h2>
+                    <div class="choose-hint">Choose one answer.</div>
+
+                    <?php foreach ($allOptions as $idx => $o): ?>
+                        <?php
+                        $letter = $letters[$idx] ?? (string) ($idx + 1);
+                        $isChosen = ((int) $o['id'] === (int) $attempt['selected_option_id']);
+                        ?>
+                        <div class="choice-row" style="<?= $isChosen && !$isCorrect ? 'border-color:var(--warn-border);background:var(--bg-warn-soft);' : ($isChosen && $isCorrect ? 'border-color:var(--forest);background:var(--bg-success-soft);' : '') ?>">
+                            <span class="choice-left">
+                                <span class="choice-letter"><?= e($letter) ?></span>
+                                <code><?= e((string) $o['option_text']) ?></code>
+                            </span>
+                            <?php if ($isChosen): ?>
+                                <span class="choice-tag">Your answer</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+
+            <aside class="feedback-panel" aria-label="Feedback">
+                <div class="eyebrow">Feedback</div>
+                <h2>Let&rsquo;s work it out</h2>
+                <p class="feedback-sub">Clear rules. Helpful explanations.</p>
+
+                <div class="fb-callout<?= $isCorrect ? ' is-correct' : '' ?>" role="status">
+                    <div class="fb-status"><?= $isCorrect ? '&#10003; Nice work' : '&#9432; Not quite yet' ?></div>
+                    <h3><?= e($feedbackTitle) ?></h3>
+                    <p><?= e($feedbackBody) ?></p>
                 </div>
 
                 <?php if (!$isCorrect && !empty($attempt['correct_text'])): ?>
-                    <div class="chosen">
-                        <span class="label">Correct answer:</span>
-                        <pre class="code"><?= e((string) $attempt['correct_text']) ?></pre>
+                    <div class="correct-box">
+                        <div class="correct-box-head">&#10003; Correct answer<?= $correctLetter !== '' ? ': ' . e($correctLetter) : '' ?></div>
+                        <div class="correct-expr-row">
+                            <code><?= e((string) $attempt['correct_text']) ?></code>
+                            <span class="correct-expr-sub">Expected option</span>
+                        </div>
                     </div>
                 <?php endif; ?>
 
-                <p class="pathway-note">
-                    Correct in a row: <?= (int) $attempt['correct_streak_after'] ?>
-                    &nbsp;|&nbsp;
-                    Incorrect in a row: <?= (int) $attempt['incorrect_streak_after'] ?>
+                <div class="rule-box">
+                    <strong>Streak status</strong>
+                    Correct in a row: <?= (int) $attempt['correct_streak_after'] ?> &nbsp;|&nbsp; Incorrect in a row: <?= (int) $attempt['incorrect_streak_after'] ?>
                     <?php if ((string) $attempt['level_after'] !== $levelShown): ?>
-                        &nbsp;|&nbsp;
-                        <strong>New level: <?= e((string) $attempt['level_after']) ?></strong>
+                        <br><strong>Level updated to <?= e((string) $attempt['level_after']) ?></strong>
                     <?php endif; ?>
-                </p>
-
-                <div class="actions">
-                    <a class="btn" href="question.php?concept=<?= urlencode((string) $attempt['concept_slug']) ?>">Continue</a>
-                    <a class="btn btn-secondary" href="dashboard.php">Back to dashboard</a>
                 </div>
-            </section>
+
+                <a class="btn-forest" href="question.php?concept=<?= urlencode((string) $attempt['concept_slug']) ?>">
+                    Try another &rarr;
+                </a>
+
+                <div class="level-progress-box">
+                    <div class="level-progress-top">
+                        <span>Your progress at <?= e($levelShown) ?></span>
+                        <span><?= (int) $attempt['correct_streak_after'] ?>/3 streak</span>
+                    </div>
+                    <div class="progress-track" style="margin-bottom:0">
+                        <div class="progress-fill" style="width: <?= $streakPercent ?>%"></div>
+                    </div>
+                    <div class="level-progress-foot">
+                        &#10003; Answer checked. Let&rsquo;s look at the rule together.
+                    </div>
+                </div>
+            </aside>
         </div>
-    </div>
+    </main>
+</div>
 
 <?php render_page_close(); ?>

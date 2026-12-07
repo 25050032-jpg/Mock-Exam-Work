@@ -70,7 +70,6 @@ $optStmt = $pdo->prepare("
 $optStmt->execute([':question_id' => (int) $question['id']]);
 $options = $optStmt->fetchAll();
 
-// One-time submission token to prevent duplicate/double submissions
 $attemptToken = bin2hex(random_bytes(16));
 $_SESSION['pending_attempt'] = [
     'token'       => $attemptToken,
@@ -80,46 +79,85 @@ $_SESSION['pending_attempt'] = [
 ];
 
 $showValidationError = isset($_GET['error']) && $_GET['error'] === 'missing_option';
+$letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-render_page_open('Question | Codebridge', true);
+render_page_open('CodeConcepts | ' . (string) $concept['name'], true);
 ?>
 
-    <div class="container">
-        <div class="page">
-            <div class="question-meta">
-                <span class="eyebrow" style="margin:0"><?= e(strtoupper((string) $concept['language'])) ?></span>
-                <span class="level-badge"><?= e((string) $concept['name']) ?></span>
-                <span class="level-badge <?= e(level_badge_class($level)) ?>">Level: <?= e($level) ?></span>
-            </div>
+<div class="app-shell">
+    <?php render_app_sidebar($pdo, $userId, (string) $concept['slug'], $level); ?>
 
-            <form action="check_answer.php" method="post" novalidate>
-                <input type="hidden" name="attempt_token" value="<?= e($attemptToken) ?>">
-                <input type="hidden" name="question_id" value="<?= (int) $question['id'] ?>">
+    <main class="main-area">
+        <div class="workspace-grid">
+            <section aria-label="Question">
+                <div class="eyebrow"><?= e(strtoupper((string) $concept['name'])) ?> / <?= e(strtoupper($level)) ?></div>
+                <h1 class="question-title"><?= e((string) $question['prompt']) ?></h1>
+                <?php
+                if (!empty($question['code_snippet'])) {
+                    $subText = ($level === 'Debug')
+                        ? 'Read each line carefully to spot what is causing the error or unexpected output.'
+                        : 'Trace the code line by line before choosing an answer.';
+                } else {
+                    $subText = match ($level) {
+                        'Recall' => 'Think back to the Python rule or concept name.',
+                        'Apply'  => 'Pick the expression or snippet that matches what is asked.',
+                        'Debug'  => 'Identify the mistake and why it happens.',
+                        default  => 'Select one option and check your reasoning.',
+                    };
+                }
+                ?>
+                <p class="question-sub"><?= e($subText) ?></p>
 
-                <section class="card" aria-labelledby="q-text">
-                    <fieldset>
-                        <legend id="q-text" class="question-text"><?= e((string) $question['prompt']) ?></legend>
-
-                        <?php if (!empty($question['code_snippet'])): ?>
-                            <pre class="code"><?= e((string) $question['code_snippet']) ?></pre>
-                        <?php endif; ?>
-
-                        <?php foreach ($options as $opt): ?>
-                            <label class="option">
-                                <input type="radio" name="option_id" value="<?= (int) $opt['id'] ?>" required>
-                                <code><?= e((string) $opt['option_text']) ?></code>
-                            </label>
-                        <?php endforeach; ?>
-                    </fieldset>
-
-                    <div class="form-error" role="alert"<?= $showValidationError ? '' : ' hidden' ?>>
-                        Please choose one of the answers before submitting.
+                <?php if (!empty($question['code_snippet'])): ?>
+                    <?php $lines = preg_split("/\r\n|\n|\r/", (string) $question['code_snippet']) ?: []; ?>
+                    <div class="code-card">
+                        <div class="code-card-head">
+                            <span>Read the code</span>
+                            <span><?= e((string) $concept['language']) ?></span>
+                        </div>
+                        <pre class="code-lines"><?php foreach ($lines as $i => $line): ?><span class="code-line<?= $i === 1 ? ' highlight' : '' ?>"><span class="line-num"><?= $i + 1 ?></span><code><?= e($line) ?></code></span><?php endforeach; ?></pre>
                     </div>
+                <?php endif; ?>
 
-                    <button type="submit">Submit answer</button>
-                </section>
-            </form>
+                <form action="check_answer.php" method="post" novalidate class="prompt-card">
+                    <input type="hidden" name="attempt_token" value="<?= e($attemptToken) ?>">
+                    <input type="hidden" name="question_id" value="<?= (int) $question['id'] ?>">
+
+                    <h2>Choose an answer</h2>
+                    <div class="choose-hint">Select one option and check your reasoning.</div>
+
+                    <?php if ($showValidationError): ?>
+                        <div class="form-error-box" role="alert">
+                            Please choose one of the answers before submitting.
+                        </div>
+                    <?php endif; ?>
+
+                    <?php foreach ($options as $idx => $opt): ?>
+                        <?php $letter = $letters[$idx] ?? (string) ($idx + 1); ?>
+                        <label class="choice-row">
+                            <span class="choice-left">
+                                <input type="radio" name="option_id" value="<?= (int) $opt['id'] ?>" required>
+                                <span class="choice-letter"><?= e($letter) ?></span>
+                                <code><?= e((string) $opt['option_text']) ?></code>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+
+                    <button type="submit" class="btn-forest" style="margin-top:0.5rem">Check answer &rarr;</button>
+                </form>
+            </section>
+
+            <aside class="feedback-panel" aria-label="Feedback area">
+                <div class="eyebrow">Feedback</div>
+                <h2>Ready when you are</h2>
+                <p class="feedback-sub">Clear rules. Helpful explanations.</p>
+                <div class="rule-box">
+                    <strong>How practice works</strong>
+                    Pick an answer on the left to see why it works or what misconception it matches. Three in a row moves your level.
+                </div>
+            </aside>
         </div>
-    </div>
+    </main>
+</div>
 
 <?php render_page_close(); ?>
