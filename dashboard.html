@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Codebridge</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a class="logo-group" href="dashboard.html">
+                <div class="logo">{<span>}</span></div>
+                <div class="logo-text">Codebridge</div>
+            </a>
+            <nav aria-label="Main">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="login.html">Log out</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page">
+            <h1>Welcome back, student</h1>
+            <div class="muted-text">Pick a concept to start or resume. Your level is saved for each one.</div>
+            <div class="concept-grid">
+            <section class="card" aria-labelledby="variables-h">
+                <h2 id="variables-h">Variables</h2>
+                <p>Storing values with names in Python.</p>
+                <p>Current level: <span class="level-badge apply">Apply</span></p>
+                <ol class="level-steps" aria-label="Level pathway"><li class="done">Recall</li><li class="done">Apply</li><li class="">Debug</li></ol>
+                <div class="progress-summary">Your level is saved, so you can pick up where you left off.</div>
+                <a class="btn" href="question.html">Resume Variables</a>
+            </section>
+            <section class="card" aria-labelledby="selection-h">
+                <h2 id="selection-h">Selection</h2>
+                <p>Making decisions with if, elif and else.</p>
+                <p>Current level: <span class="level-badge recall">Recall</span></p>
+                <ol class="level-steps" aria-label="Level pathway"><li class="done">Recall</li><li class="">Apply</li><li class="">Debug</li></ol>
+                <div class="progress-summary">Your level is saved, so you can pick up where you left off.</div>
+                <a class="btn" href="question.html">Resume Selection</a>
+            </section>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Codebridge (CodeConcepts). All rights reserved. | <a href="#privacy">Privacy notice</a></p>
+    </footer>
+</body>
+</html>

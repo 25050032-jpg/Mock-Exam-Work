@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback | Codebridge</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a class="logo-group" href="dashboard.html">
+                <div class="logo">{<span>}</span></div>
+                <div class="logo-text">Codebridge</div>
+            </a>
+            <nav aria-label="Main">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="login.html">Log out</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page">
+            <div class="question-meta">
+                <span class="eyebrow" style="margin:0">PYTHON</span>
+                <span class="level-badge">Variables</span>
+                <span class="level-badge apply">Level: Apply</span>
+            </div>
+
+            <section class="card" aria-labelledby="fb-h">
+                <p class="question-text" style="color:var(--text)">Which line creates a variable called score holding the value 10?</p>
+
+                <div class="chosen">
+                    <span class="label">You chose:</span>
+                    <pre class="code">score == 10</pre>
+                </div>
+
+                <!-- Use class "correct" for a right answer, "incorrect" for a wrong one -->
+                <div class="result incorrect" role="status">
+                    <h2 id="fb-h">Not quite - that's a good attempt to learn from</h2>
+                    <p>This option does not match what the question asked for.</p>
+                </div>
+
+                <div class="hint-box">
+                    <strong>Why this isn't right</strong>
+                    The double equals sign (<code>==</code>) compares two values rather than storing one. To assign a value to a name, use a single equals sign.
+                </div>
+
+                <div class="chosen">
+                    <span class="label">Correct answer:</span>
+                    <pre class="code">score = 10</pre>
+                </div>
+
+                <p class="pathway-note">Correct in a row: 0 &nbsp;|&nbsp; Incorrect in a row: 1</p>
+
+                <div class="actions">
+                    <a class="btn" href="question.html">Continue</a>
+                    <a class="btn btn-secondary" href="dashboard.html">Back to dashboard</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Codebridge (CodeConcepts). All rights reserved. | <a href="#privacy">Privacy notice</a></p>
+    </footer>
+</body>
+</html>
