@@ -14,7 +14,23 @@ $stmt->execute([':slug' => $slug]);
 $concept = $stmt->fetch();
 
 $conceptName = $concept ? (string) $concept['name'] : 'this concept';
-$lastAttemptId = (int) ($_SESSION['last_feedback_attempt_id'] ?? 0);
+$attemptCount = 0;
+
+if ($concept) {
+    $countStmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM answer_attempts
+        WHERE user_id = :user_id
+          AND concept_id = :concept_id
+          AND difficulty = :difficulty
+    ");
+    $countStmt->execute([
+        ':user_id'    => $userId,
+        ':concept_id' => (int) $concept['id'],
+        ':difficulty' => $level,
+    ]);
+    $attemptCount = (int) $countStmt->fetchColumn();
+}
 
 render_page_open('CodeConcepts | Level complete', true);
 ?>
@@ -31,8 +47,8 @@ render_page_open('CodeConcepts | Level complete', true);
                 Well done for sticking with it &ndash; mistakes are part of learning.
             </p>
             <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
-                <?php if ($lastAttemptId > 0): ?>
-                    <a class="btn-forest btn-forest-sm" href="feedback.php?attempt_id=<?= $lastAttemptId ?>">Review my feedback</a>
+                <?php if ($attemptCount > 0 && $concept): ?>
+                    <a class="btn-forest btn-forest-sm" href="feedback.php?review=1&amp;concept=<?= urlencode((string) $concept['slug']) ?>&amp;level=<?= urlencode($level) ?>">Review my feedback</a>
                 <?php endif; ?>
                 <a class="btn-outline-sm" href="dashboard.php">Back to dashboard</a>
             </div>

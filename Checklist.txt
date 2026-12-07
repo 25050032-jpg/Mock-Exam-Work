@@ -1,17 +1,1 @@
-A rule-based learning assistant for secondary-school beginner programmers.
-
-Multiple-choice questions with immediate hints and explanations.
-
-Different learning pathways based on answers.
-
-Only two programming concepts.
-
-Individual progress tracking, with saving and loading.
-
-An SQL database—don’t overlook this because an earlier success criterion mentions external files.
-
-An accessible, supportive interface.
-
-Privacy, security, and relevant legal and ethical considerations.
-
-Measurable acceptance criteria.
+fix the review feedback bug so that it shows all previous questions and not only the last question

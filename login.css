@@ -866,6 +866,45 @@ code, pre {
   color: var(--warn-text);
 }
 
+.choice-tag.is-correct {
+  color: var(--forest-dark);
+}
+
+.review-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-header h1 {
+  font-size: 1.65rem;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.25rem;
+}
+
+.review-attempt-block {
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-attempt-block:last-of-type {
+  padding-bottom: 0;
+  margin-bottom: 1.25rem;
+  border-bottom: 0;
+}
+
+.review-footer-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.5rem;
+}
+
 .feedback-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border);

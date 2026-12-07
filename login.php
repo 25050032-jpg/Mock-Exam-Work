@@ -73,9 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo = get_db();
                 $stmt = $pdo->prepare(
-                    'SELECT id, username, password_hash FROM users WHERE username = :ident OR email = :ident LIMIT 1'
+                    'SELECT id, username, password_hash FROM users WHERE username = :ident_u OR email = :ident_e LIMIT 1'
                 );
-                $stmt->execute([':ident' => $identifier]);
+                $stmt->execute([
+                    ':ident_u' => $identifier,
+                    ':ident_e' => $identifier,
+                ]);
                 $user = $stmt->fetch();
 
                 if ($user && password_verify($password, (string) $user['password_hash'])) {
