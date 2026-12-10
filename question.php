@@ -36,6 +36,26 @@ if (!$concept) {
 $conceptId = (int) $concept['concept_id'];
 $level = (string) $concept['current_level'];
 
+$requestedLevel = trim((string) ($_GET['level'] ?? ''));
+if ($requestedLevel !== '' && in_array($requestedLevel, LEVELS, true)) {
+    if ($requestedLevel !== $level) {
+        $switchStmt = $pdo->prepare("
+            UPDATE concept_progress
+            SET current_level = :level,
+                correct_streak = 0,
+                incorrect_streak = 0,
+                streak_reset_at = NOW()
+            WHERE user_id = :user_id AND concept_id = :concept_id
+        ");
+        $switchStmt->execute([
+            ':level'      => $requestedLevel,
+            ':user_id'    => $userId,
+            ':concept_id' => $conceptId,
+        ]);
+    }
+    $level = $requestedLevel;
+}
+
 $qStmt = $pdo->prepare("
     SELECT q.id, q.prompt, q.code_snippet
     FROM questions q
